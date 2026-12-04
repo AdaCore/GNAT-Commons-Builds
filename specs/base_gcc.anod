@@ -1,0 +1,21 @@
+import os
+
+from e3.anod.loader import spec
+
+
+class base_gcc(spec("binary_install")):
+    @property
+    def version(self):
+        if self.env.host.os.name == "darwin":
+            return "16.2.0-pre0"
+        else:
+            return "16.1.0-1"
+
+    @property
+    def tarball(self):
+        return f"gnat-{self.env.platform}-{self.version}.tar.gz"
+
+    @property
+    def url(self):
+        return f"https://github.com/alire-project/GNAT-FSF-builds/releases/download/gnat-{self.version}/{self.tarball}"
+

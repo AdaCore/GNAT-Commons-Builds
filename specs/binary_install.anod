@@ -1,0 +1,38 @@
+from e3.net.http import HTTPSession
+from e3.fs import rm, sync_tree
+from e3.archive import unpack_archive
+from e3.anod.loader import spec
+from e3.anod.spec import Anod
+
+import logging
+import time
+
+class binary_install(spec("common")):
+    @property
+    def tarball(self):
+        raise NotImplementedError
+
+    @property
+    def url(self):
+        raise NotImplementedError
+
+    @property
+    def remove_root_dir(self):
+        return True
+
+    @property
+    def source_pkg_build(self):
+        return [
+            self.HTTPSSourceBuilder(
+                name=self.tarball,
+                url=self.url,
+            )
+        ]
+    
+    @property
+    def build_source_list(self):
+        return [Anod.Source(name=self.tarball, publish=True, dest="")]
+
+    @Anod.primitive()
+    def build(self):
+        sync_tree(self["SRC_DIR"], self["INSTALL_DIR"])

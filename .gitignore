@@ -1,0 +1,6 @@
+.vscode
+sbx
+uv.lock
+*.pyc
+/in_artifacts/
+/out_artifacts/

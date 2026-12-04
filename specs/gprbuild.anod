@@ -1,0 +1,169 @@
+from e3.os.fs import unixpath, cd, touch
+from e3.fs import sync_tree, cp
+from e3.anod.helper import Make, text_replace
+from e3.anod.spec import Anod
+from e3.anod.loader import spec
+from e3.diff import patch
+import os
+from datetime import date
+
+patch_name = "gprbuild-no-static.patch"
+
+class GPRbuild(spec("gh-artifact")):
+    @property
+    def version(self):
+        return "27.0"
+
+    @property
+    def tarball(self):
+        return f"gprbuild-{self.version}.tar.gz"
+
+    @property
+    def source_pkg_build(self):
+        return [
+            self.HTTPSSourceBuilder(
+                name=self.tarball,
+                url=f"https://github.com/AdaCore/gprbuild/archive/refs/heads/release/{self.version}.tar.gz"
+            ),
+            self.LocalSourceBuilder(name=patch_name),
+        ]
+
+    @property
+    def build_source_list(self):
+        if self.bootstrap:
+            return [
+                Anod.Source(name=self.tarball, publish=True, dest=""),
+                Anod.Source(
+                    name=self.deps["gprconfig_kb"].tarball,
+                    publish=True,
+                    dest="gprconfig_kb",
+                ),
+                Anod.Source(
+                    name=self.deps["xmlada"].tarball, publish=True, dest="xmlada"
+                ),
+                Anod.Source(name=patch_name, publish=True, unpack_cmd=cp, dest="patches"),
+            ]
+        else:
+            return [
+                Anod.Source(name=self.tarball, publish=True, dest=""),
+                Anod.Source(
+                    name=self.deps["gprconfig_kb"].tarball,
+                    publish=True,
+                    dest="gprconfig_kb",
+                ),
+                Anod.Source(name=patch_name, publish=True, unpack_cmd=cp, dest="patches"),
+            ]
+
+    @property
+    def bootstrap(self):
+        return "bootstrap" in self.parsed_qualifier
+
+    @property
+    def build_space_name(self):
+        if self.bootstrap:
+            return f"{self.name}-bootstrap"
+        else:
+            return f"{self.name}"
+
+    @property
+    def build_deps(self):
+        deps = [
+            Anod.Dependency("base_gcc", track=True),
+            Anod.Dependency("gprconfig_kb", require="source_pkg", track=True),
+        ]
+
+        if not self.bootstrap:
+            deps.append(Anod.Dependency("xmlada", track=True))
+            deps.append(Anod.Dependency("gprbuild", qualifier="bootstrap", track=True))
+        else:
+            deps.append(Anod.Dependency("xmlada", require="source_pkg", track=True))
+
+        return deps
+
+    def update_version(self):
+        text_replace(
+            os.path.join(self["SRC_DIR"], "gpr", "src", "gpr-version.ads"),
+            [
+                (
+                    "Build_Type : constant Gnat_Build_Type := Gnatpro;",
+                    "Build_Type : constant Gnat_Build_Type := FSF;",
+                )
+            ],
+        )
+        text_replace(
+            os.path.join(self["SRC_DIR"], "gpr", "src", "gpr-version.ads"),
+            [
+                (
+                    "Gpr_Version : constant String.*",
+                    f'Gpr_Version : constant String := "{self.version}";',
+                ),
+                (
+                    "Date : constant String.*",
+                    f'Date : constant String := "{date.today()!s}";',
+                ),
+                (
+                    "Current_Year : constant String.*",
+                    f'Current_Year : constant String := "{date.today().year!s}";',
+                ),
+            ],
+        )
+
+    def do_bootstrap(self):
+        for m in ["base_gcc"]:
+            if m in self.deps:
+                self.deps[m].setenv()
+
+        if self.env.build.os.name == "darwin":
+            # macOS' install (from BSD) doesn't support -t switch
+            text_replace(os.path.join(self["SRC_DIR"], "bootstrap.sh"), [(" -t ", " ")])
+
+        cd(self["SRC_DIR"])
+        self.shell(
+            "./bootstrap.sh",
+            "--with-xmlada={}".format(os.path.join(self["SRC_DIR"], "xmlada")),
+            "--with-kb={}".format(os.path.join(self["SRC_DIR"], "gprconfig_kb")),
+            "--build",
+        )
+
+        self.shell(
+            "./bootstrap.sh",
+            "--prefix={}".format(unixpath(self["INSTALL_DIR"])),
+            "--with-xmlada={}".format(os.path.join(self["SRC_DIR"], "xmlada")),
+            "--with-kb={}".format(os.path.join(self["SRC_DIR"], "gprconfig_kb")),
+            "--install",
+        )
+        self.clean()
+
+    def artifact_build(self):
+        # This spec inherit from gh-artifact and therefore has a different
+        # build method.
+
+        self.update_version()
+
+        if self.env.host.os.name == "darwin":
+            # MacOS X can't execute 'gcc -static', patching gprbuild
+            patch(
+                os.path.join(self["SRC_DIR"], "patches", patch_name),
+                self.build_space.src_dir,
+            )
+
+        if self.bootstrap:
+            return self.do_bootstrap()
+
+        for m in ["base_gcc", "xmlada", "gprbuild"]:
+            if m in self.deps:
+                self.deps[m].setenv()
+
+        make = Make(self, makefile=os.path.join(self["SRC_DIR"], "Makefile"))
+
+        make.set_var("TARGET", self.env.target.triplet)
+        make.set_var("prefix", unixpath(self["INSTALL_DIR"]))
+
+        make("distall", jobs=1)
+
+        # Install the gprconfig knowledge-base
+        kb_src = os.path.join(self["SRC_DIR"], "gprconfig_kb", "db")
+        kb_dst = os.path.join(self["INSTALL_DIR"], "share", "gprconfig")
+        sync_tree(kb_src, kb_dst)
+
+        self.clean()
