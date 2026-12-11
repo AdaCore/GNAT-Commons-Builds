@@ -4,7 +4,7 @@ Infrastructure for building GNAT Commons releases. Use the top-level `./anod` py
 
 On Windows / MSYS2, scripts should be located in a path that is the same in Windows and UNIX conventions, such as `C:/aaa` / `/aaa`.
 
-Binaries will be available under (Releases)[https://github.com/AdaCore/GNAT-Commons-Builds/releases]. Alire integration will be available in the near future.
+Binaries will be available under [Releases](https://github.com/AdaCore/GNAT-Commons-Builds/releases). Alire integration will be available in the near future.
 
 ## Supported environments
 - Linux, x86-64 and Aarch64
