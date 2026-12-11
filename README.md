@@ -22,7 +22,7 @@ Binaries will be available under [Releases](https://github.com/AdaCore/GNAT-Comm
 # What is GNAT Commons?
 GNAT Commons is a distribution of the GNAT compiler with accompanying tools that follows the feature set and version number of AdaCore's GNAT Pro for Ada compiler. There will be three releases per year: <year>.0, usually in the fall before <year>, which is a pre-release, <year>.1 in the spring and <year>.2.
 
-The goal of GNAT Commons is to facilitate collaboration between community and industry users of the GNAT compiler. More information is available on the (AdaCore blog)[https://www.adacore.com/blog].
+The goal of GNAT Commons is to facilitate collaboration between community and industry users of the GNAT compiler. More information is available on the [AdaCore blog](https://www.adacore.com/blog).
 
 GNAT Commons is available under the GNU General Public License (GPL) version 3 or later, with the GCC Runtime Library exception, version 3.1.
 
@@ -31,6 +31,6 @@ AdaCore maintains GNAT in as part of the GCC releases as well, that commitment r
 
 # Where to get support
 There are a number of avenues to get support on Ada in general:
-- (Ada Forum)[https://forum.ada-lang.io/]
-- (Reddit)[https://www.reddit.com/r/ada/]
+- [Ada Forum](https://forum.ada-lang.io/)
+- [Reddit](https://www.reddit.com/r/ada/)
 - Issues on this repository if the issue is related to this particular build of the compiler
