@@ -1,4 +1,4 @@
-name: GNAT FSF builds
+name: GNAT Commons Builds
 'on':
   pull_request:
     paths-ignore:
