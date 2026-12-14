@@ -56,7 +56,7 @@ class GCC(spec("gh-artifact")):
         ]
 
         if self.env.target.os.name == "darwin":
-            srcs.append(self.LocalSourceBuilder(name=f"{patch_darwin}.zip"))
+            srcs.append(self.LocalSourceBuilder(name=patch_darwin))
         
         return srcs
 
@@ -71,7 +71,7 @@ class GCC(spec("gh-artifact")):
         ]
 
         if self.env.target.os.name == "darwin":
-            srcs.append(Anod.Source(name=f"{patch_darwin}.zip", publish=True, dest="patches"))
+            srcs.append(Anod.Source(name=patch_darwin, publish=True, unpack_cmd=cp, dest="patches"))
         
         return srcs
 
