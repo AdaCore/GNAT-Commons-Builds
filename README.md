@@ -20,7 +20,7 @@ Binaries are available under [Releases](https://github.com/AdaCore/GNAT-Commons-
 - macOS support
 
 # What is GNAT Commons?
-GNAT Commons is a distribution of the GNAT compiler with accompanying tools that follows the feature set and version number of AdaCore's GNAT Pro. There will be three releases per year: <year>.0, usually in the fall before <year>, which is a pre-release, <year>.1 in the spring and <year>.2.
+GNAT Commons is a distribution of the GNAT compiler with accompanying tools that follows the feature set and version number of AdaCore's GNAT Pro. There will be three releases per year: `<year>.0`, usually in the fall before `<year>`, which is a pre-release, `<year>.1` in the following spring and finally `<year>.2`.
 
 The goal of GNAT Commons is to facilitate collaboration between community and industry users of the GNAT compiler. More information is available on the [AdaCore blog](https://www.adacore.com/blog).
 

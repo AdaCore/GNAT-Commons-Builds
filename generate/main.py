@@ -67,7 +67,7 @@ class Workflow(Yamlable[Os]):
         }
 
         res["jobs"] = {}
-        for os in ["linux", "linux_arm", "windows"]:
+        for os in oses:
             res["jobs"].update(
                 {
                     job.key(dispatch(os, job.kind)): job.to_yaml(dispatch(os, job.kind))

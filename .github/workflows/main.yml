@@ -173,6 +173,158 @@ jobs:
         name: gnat-release-packages_ubuntu-22-04-arm
         path: sbx/*/release_package*/install/*
         retention-days: 5
+  gcc_dependencies_macos-15-intel:
+    name: GCC Dependencies (macos-15-intel)
+    runs-on: macos-15-intel
+    steps:
+    - name: Checkout Project
+      uses: actions/checkout@v6
+    - name: Install packages with Homebrew
+      run: |-
+        brew install texinfo
+        brew install autoconf
+        brew install automake
+        brew install flex
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - name: Install Python dependencies
+      run: |-
+        python3 -m pip install --upgrade pip
+        pip install --break-system-packages stevedore e3-core==22.10.0
+    - name: Build GMP
+      run: python3 ./anod build gmp -v --loglevel DEBUG --enable-cleanup
+    - name: Build MPFR
+      run: python3 ./anod build mpfr -v --loglevel DEBUG --enable-cleanup
+    - name: Build MPC
+      run: python3 ./anod build mpc -v --loglevel DEBUG --enable-cleanup
+    - name: Upload artifact 'gcc-dependencies-artifacts'
+      uses: actions/upload-artifact@v7
+      with:
+        name: gcc-dependencies-artifacts_macos-15-intel
+        path: out_artifacts/*
+        retention-days: 1
+  gnat_macos-15-intel:
+    needs:
+    - gcc_dependencies_macos-15-intel
+    name: GNAT (macos-15-intel)
+    runs-on: macos-15-intel
+    steps:
+    - name: Checkout Project
+      uses: actions/checkout@v6
+    - name: Install packages with Homebrew
+      run: |-
+        brew install texinfo
+        brew install autoconf
+        brew install automake
+        brew install flex
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - name: Install Python dependencies
+      run: |-
+        python3 -m pip install --upgrade pip
+        pip install --break-system-packages stevedore e3-core==22.10.0
+    - name: Download artifact 'gcc-dependencies-artifacts'
+      uses: actions/download-artifact@v8
+      with:
+        name: gcc-dependencies-artifacts_macos-15-intel
+        path: in_artifacts/
+    - name: Build GNAT native
+      run: python3 ./anod build gcc -v --loglevel DEBUG --enable-cleanup
+    - name: Build GDB
+      run: python3 ./anod build gdb -v --loglevel DEBUG --enable-cleanup
+    - name: Package GNAT
+      run: python3 ./anod build release_package --qualifier=package=gnat -v --loglevel DEBUG
+    - if: inputs.do_gh_release
+      name: Release GNAT
+      run: python3 ./anod build release_github --qualifier=package=gnat -v --loglevel DEBUG --enable-cleanup
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - name: Upload artifact 'gnat-release-packages'
+      uses: actions/upload-artifact@v7
+      with:
+        name: gnat-release-packages_macos-15-intel
+        path: sbx/*/release_package*/install/*
+        retention-days: 5
+  gcc_dependencies_macos-15:
+    name: GCC Dependencies (macos-15)
+    runs-on: macos-15
+    steps:
+    - name: Checkout Project
+      uses: actions/checkout@v6
+    - name: Install packages with Homebrew
+      run: |-
+        brew install texinfo
+        brew install autoconf
+        brew install automake
+        brew install flex
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - name: Install Python dependencies
+      run: |-
+        python3 -m pip install --upgrade pip
+        pip install --break-system-packages stevedore e3-core==22.10.0
+    - name: Build GMP
+      run: python3 ./anod build gmp -v --loglevel DEBUG --enable-cleanup
+    - name: Build MPFR
+      run: python3 ./anod build mpfr -v --loglevel DEBUG --enable-cleanup
+    - name: Build MPC
+      run: python3 ./anod build mpc -v --loglevel DEBUG --enable-cleanup
+    - name: Upload artifact 'gcc-dependencies-artifacts'
+      uses: actions/upload-artifact@v7
+      with:
+        name: gcc-dependencies-artifacts_macos-15
+        path: out_artifacts/*
+        retention-days: 1
+  gnat_macos-15:
+    needs:
+    - gcc_dependencies_macos-15
+    name: GNAT (macos-15)
+    runs-on: macos-15
+    steps:
+    - name: Checkout Project
+      uses: actions/checkout@v6
+    - name: Install packages with Homebrew
+      run: |-
+        brew install texinfo
+        brew install autoconf
+        brew install automake
+        brew install flex
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - name: Install Python dependencies
+      run: |-
+        python3 -m pip install --upgrade pip
+        pip install --break-system-packages stevedore e3-core==22.10.0
+    - name: Download artifact 'gcc-dependencies-artifacts'
+      uses: actions/download-artifact@v8
+      with:
+        name: gcc-dependencies-artifacts_macos-15
+        path: in_artifacts/
+    - name: Build GNAT native
+      run: python3 ./anod build gcc -v --loglevel DEBUG --enable-cleanup
+    - name: Build GDB
+      run: python3 ./anod build gdb -v --loglevel DEBUG --enable-cleanup
+    - name: Package GNAT
+      run: python3 ./anod build release_package --qualifier=package=gnat -v --loglevel DEBUG
+    - if: inputs.do_gh_release
+      name: Release GNAT
+      run: python3 ./anod build release_github --qualifier=package=gnat -v --loglevel DEBUG --enable-cleanup
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - name: Upload artifact 'gnat-release-packages'
+      uses: actions/upload-artifact@v7
+      with:
+        name: gnat-release-packages_macos-15
+        path: sbx/*/release_package*/install/*
+        retention-days: 5
   gcc_dependencies_windows-2022:
     name: GCC Dependencies (windows-2022)
     runs-on: windows-2022
