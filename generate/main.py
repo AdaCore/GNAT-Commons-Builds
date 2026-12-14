@@ -227,7 +227,7 @@ def main():
     # )
 
     workflow = Workflow(
-        "GNAT FSF builds",
+        "GNAT Commons Builds",
         {
             "pull_request": {
                 "paths-ignore": [
