@@ -49,7 +49,7 @@ class HostOs:
     env: dict[str, str] = {}
     shell: str | None = None
 
-    workdir: str = "GNAT-FSF-builds"
+    workdir: str = "GNAT-Commons-Builds"
     e3_core_version: str = "22.10.0"
     python_version: str = "3.12"
     ocaml_version: str = "4.14.2"

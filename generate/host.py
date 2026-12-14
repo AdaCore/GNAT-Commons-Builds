@@ -127,10 +127,12 @@ class WindowsMsys2(Windows):
                         "mingw-w64-ucrt-x86_64-python",
                         "mingw-w64-ucrt-x86_64-python-pip",
                         "mingw-w64-ucrt-x86_64-python-psutil",
+                        "mingw-w64-ucrt-x86_64-python-stevedore",
+                        "mingw-w64-ucrt-x86_64-python-yaml",
                     ],
                 ),
             ),
-            InstallPythonDeps({"stevedore": "*", "e3-core": cls.e3_core_version}),
+            InstallPythonDeps({"e3-core": cls.e3_core_version}),
             RawStep(
                 "Prepare msys2 build setup",
                 # we need a path that is compatible between Windows and Unix world
