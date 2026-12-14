@@ -350,30 +350,32 @@ jobs:
           mingw-w64-ucrt-x86_64-python
           mingw-w64-ucrt-x86_64-python-pip
           mingw-w64-ucrt-x86_64-python-psutil
+          mingw-w64-ucrt-x86_64-python-stevedore
+          mingw-w64-ucrt-x86_64-python-yaml
     - name: Install Python dependencies
       run: |-
         python3 -m pip install --upgrade pip
-        pip install --break-system-packages stevedore e3-core==22.10.0
+        pip install --break-system-packages e3-core==22.10.0
     - name: Prepare msys2 build setup
       run: |-
         df -h
         mkdir C:/aaa
         mount C:/aaa /aaa
         cd ..
-        cp -r GNAT-FSF-builds /aaa
+        cp -r GNAT-Commons-Builds /aaa
     - name: Build GMP
-      run: mount C:/aaa /aaa && cd /aaa/GNAT-FSF-builds && python3 ./anod build gmp -v --loglevel DEBUG --enable-cleanup
+      run: mount C:/aaa /aaa && cd /aaa/GNAT-Commons-Builds && python3 ./anod build gmp -v --loglevel DEBUG --enable-cleanup
     - name: Build MPFR
-      run: mount C:/aaa /aaa && cd /aaa/GNAT-FSF-builds && python3 ./anod build mpfr -v --loglevel DEBUG --enable-cleanup
+      run: mount C:/aaa /aaa && cd /aaa/GNAT-Commons-Builds && python3 ./anod build mpfr -v --loglevel DEBUG --enable-cleanup
     - name: Build MPC
-      run: mount C:/aaa /aaa && cd /aaa/GNAT-FSF-builds && python3 ./anod build mpc -v --loglevel DEBUG --enable-cleanup
+      run: mount C:/aaa /aaa && cd /aaa/GNAT-Commons-Builds && python3 ./anod build mpc -v --loglevel DEBUG --enable-cleanup
     - name: Build ISL
-      run: mount C:/aaa /aaa && cd /aaa/GNAT-FSF-builds && python3 ./anod build isl -v --loglevel DEBUG --enable-cleanup
+      run: mount C:/aaa /aaa && cd /aaa/GNAT-Commons-Builds && python3 ./anod build isl -v --loglevel DEBUG --enable-cleanup
     - name: Upload artifact 'gcc-dependencies-artifacts'
       uses: actions/upload-artifact@v7
       with:
         name: gcc-dependencies-artifacts_windows-2022
-        path: C:/aaa/GNAT-FSF-builds/out_artifacts/*
+        path: C:/aaa/GNAT-Commons-Builds/out_artifacts/*
         retention-days: 1
   gnat_windows-2022:
     needs:
@@ -402,36 +404,38 @@ jobs:
           mingw-w64-ucrt-x86_64-python
           mingw-w64-ucrt-x86_64-python-pip
           mingw-w64-ucrt-x86_64-python-psutil
+          mingw-w64-ucrt-x86_64-python-stevedore
+          mingw-w64-ucrt-x86_64-python-yaml
     - name: Install Python dependencies
       run: |-
         python3 -m pip install --upgrade pip
-        pip install --break-system-packages stevedore e3-core==22.10.0
+        pip install --break-system-packages e3-core==22.10.0
     - name: Prepare msys2 build setup
       run: |-
         df -h
         mkdir C:/aaa
         mount C:/aaa /aaa
         cd ..
-        cp -r GNAT-FSF-builds /aaa
+        cp -r GNAT-Commons-Builds /aaa
     - name: Download artifact 'gcc-dependencies-artifacts'
       uses: actions/download-artifact@v8
       with:
         name: gcc-dependencies-artifacts_windows-2022
-        path: C:/aaa/GNAT-FSF-builds/in_artifacts/
+        path: C:/aaa/GNAT-Commons-Builds/in_artifacts/
     - name: Build GNAT native
-      run: mount C:/aaa /aaa && cd /aaa/GNAT-FSF-builds && python3 ./anod build gcc -v --loglevel DEBUG --enable-cleanup
+      run: mount C:/aaa /aaa && cd /aaa/GNAT-Commons-Builds && python3 ./anod build gcc -v --loglevel DEBUG --enable-cleanup
     - name: Build GDB
-      run: mount C:/aaa /aaa && cd /aaa/GNAT-FSF-builds && python3 ./anod build gdb -v --loglevel DEBUG --enable-cleanup
+      run: mount C:/aaa /aaa && cd /aaa/GNAT-Commons-Builds && python3 ./anod build gdb -v --loglevel DEBUG --enable-cleanup
     - name: Package GNAT
-      run: mount C:/aaa /aaa && cd /aaa/GNAT-FSF-builds && python3 ./anod build release_package --qualifier=package=gnat -v --loglevel DEBUG
+      run: mount C:/aaa /aaa && cd /aaa/GNAT-Commons-Builds && python3 ./anod build release_package --qualifier=package=gnat -v --loglevel DEBUG
     - if: inputs.do_gh_release
       name: Release GNAT
-      run: mount C:/aaa /aaa && cd /aaa/GNAT-FSF-builds && python3 ./anod build release_github --qualifier=package=gnat -v --loglevel DEBUG --enable-cleanup
+      run: mount C:/aaa /aaa && cd /aaa/GNAT-Commons-Builds && python3 ./anod build release_github --qualifier=package=gnat -v --loglevel DEBUG --enable-cleanup
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     - name: Upload artifact 'gnat-release-packages'
       uses: actions/upload-artifact@v7
       with:
         name: gnat-release-packages_windows-2022
-        path: C:/aaa/GNAT-FSF-builds/sbx/*/release_package*/install/*
+        path: C:/aaa/GNAT-Commons-Builds/sbx/*/release_package*/install/*
         retention-days: 5
